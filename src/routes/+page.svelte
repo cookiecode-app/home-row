@@ -76,6 +76,72 @@
 
   let clusters = $derived(splitIntoClusters(currentContent));
 
+  type WordGroup = { clusters: CharCluster[] };
+  let wordGroups = $derived.by(() => {
+    const groups: WordGroup[] = [];
+
+    // Break lines at word boundaries (including Thai word segmentation)
+    // instead of splitting words between individual character spans.
+    if (typeof Intl.Segmenter === "function") {
+      const segmenter = new Intl.Segmenter(
+        selectedLanguage === "th" ? "th" : "en",
+        { granularity: "word" },
+      );
+      let clusterIndex = 0;
+
+      for (const segment of segmenter.segment(currentContent)) {
+        const segmentEnd = segment.index + segment.segment.length;
+        const segmentClusters: CharCluster[] = [];
+
+        while (
+          clusterIndex < clusters.length &&
+          clusters[clusterIndex].start < segmentEnd
+        ) {
+          segmentClusters.push(clusters[clusterIndex]);
+          clusterIndex++;
+        }
+
+        if (segmentClusters.length === 0) continue;
+
+        const isOnlySpaces = segmentClusters.every(
+          (cluster) =>
+            cluster.chars.length === 1 && cluster.chars[0] === " ",
+        );
+
+        if (
+          groups.length > 0 &&
+          (isOnlySpaces || !segment.isWordLike)
+        ) {
+          groups[groups.length - 1].clusters.push(...segmentClusters);
+        } else {
+          groups.push({ clusters: segmentClusters });
+        }
+      }
+
+      return groups;
+    }
+
+    let current: CharCluster[] = [];
+
+    for (const cluster of clusters) {
+      const isSpace =
+        cluster.chars.length === 1 && cluster.chars[0] === " ";
+
+      current.push(cluster);
+
+      if (isSpace) {
+        groups.push({ clusters: current });
+        current = [];
+      }
+    }
+
+    if (current.length > 0) {
+      groups.push({ clusters: current });
+    }
+
+    return groups;
+  });
+
   function loadFromStorage() {
     if (!browser) return;
 
@@ -282,42 +348,47 @@
         role="textbox"
         tabindex="0"
       >
-        {#each clusters as cluster}
-          {@const isSpace =
-            cluster.chars.length === 1 && cluster.chars[0] === " "}
-          <span
-            class="relative transition-all duration-150 inline-block"
-            class:whitespace-pre={isSpace}
-            class:w-4={isSpace}
-            class:mx-1={cluster.standaloneMark}
-          >
-            {#each cluster.chars as char, offset}
-              {@const index = cluster.start + offset}
-              {@const isAlone =
-                currentContent[index - 1] === " " &&
-                currentContent[index + 1] === " "}
+        {#each wordGroups as group}
+          <span class="inline-block whitespace-nowrap">
+            {#each group.clusters as cluster}
+              {@const isSpace =
+                cluster.chars.length === 1 && cluster.chars[0] === " "}
               <span
-                class="transition-all duration-150"
-                class:text-green-600={index < userInput.length &&
-                  isCorrect(index)}
-                class:bg-red-100={index < userInput.length &&
-                  !isCorrect(index)}
-                class:text-gray-400={index > currentCharIndex || isFinished}
-                class:font-mono={selectedLanguage === "en" &&
-                  char !== currentContent[index + 1] &&
-                  char !== currentContent[index - 1] &&
-                  !isAlone}
-                >{char}</span
+                class="relative transition-all duration-150 inline-block"
+                class:whitespace-pre={isSpace}
+                class:w-4={isSpace}
+                class:mx-1={cluster.standaloneMark}
               >
+                {#each cluster.chars as char, offset}
+                  {@const index = cluster.start + offset}
+                  {@const isAlone =
+                    currentContent[index - 1] === " " &&
+                    currentContent[index + 1] === " "}
+                  <span
+                    class="transition-all duration-150"
+                    class:text-green-600={index < userInput.length &&
+                      isCorrect(index)}
+                    class:bg-red-100={index < userInput.length &&
+                      !isCorrect(index)}
+                    class:text-gray-400={index > currentCharIndex ||
+                      isFinished}
+                    class:font-mono={selectedLanguage === "en" &&
+                      char !== currentContent[index + 1] &&
+                      char !== currentContent[index - 1] &&
+                      !isAlone}
+                    >{char}</span
+                  >
+                {/each}
+                {#if cluster.start <= currentCharIndex &&
+                  currentCharIndex < cluster.start + cluster.chars.length &&
+                  !isFinished}
+                  <span
+                    class="absolute right-0 top-0 bottom-0 min-w-3 w-full bg-gray-500/20 animate-pulse"
+                    style="animation: blink 1s infinite;"
+                  ></span>
+                {/if}
+              </span>
             {/each}
-            {#if cluster.start <= currentCharIndex &&
-              currentCharIndex < cluster.start + cluster.chars.length &&
-              !isFinished}
-              <span
-                class="absolute right-0 top-0 bottom-0 min-w-3 w-full bg-gray-500/20 animate-pulse"
-                style="animation: blink 1s infinite;"
-              ></span>
-            {/if}
           </span>
         {/each}
       </div>
