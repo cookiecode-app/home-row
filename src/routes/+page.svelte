@@ -483,7 +483,7 @@
       <div class="flex justify-center">
         <a
           href="https://cookiecode.app"
-          class=" text-center mt-5 text-gray-500"
+          class=" text-center mt-10 text-gray-500"
         >
           Made by CookieCode
         </a>
