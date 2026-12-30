@@ -354,7 +354,9 @@
               {@const isSpace =
                 cluster.chars.length === 1 && cluster.chars[0] === " "}
               <span
-                class="relative transition-all duration-150 inline-block"
+                class="relative transition-all duration-150 inline-block {cluster.standaloneMark
+                  ? 'min-w-[1em] text-center'
+                  : ''}"
                 class:whitespace-pre={isSpace}
                 class:w-4={isSpace}
                 class:mx-1={cluster.standaloneMark}
