@@ -244,12 +244,18 @@
   });
 </script>
 
-<div class="bg-white p-8 flex flex-col justify-center md:min-h-dvh pb-30">
+<div
+  class="bg-white p-8 flex flex-col justify-center md:min-h-dvh pb-30"
+  class:font-thai={selectedLanguage === "th"}
+>
   <div class="max-w-3xl px-8 mx-auto">
     <!-- Main Typing Area -->
     <div class="">
       <div class="text-center">
-        <h3 class="text-2xl text-gray-900 mb-2 font-mono">
+        <h3
+          class="text-2xl text-gray-900 mb-2"
+          class:font-mono={selectedLanguage === "en"}
+        >
           {selectedLesson.title}
         </h3>
         <p class="text-gray-400 text-lg">{selectedLesson.description}</p>
@@ -297,7 +303,8 @@
                 class:bg-red-100={index < userInput.length &&
                   !isCorrect(index)}
                 class:text-gray-400={index > currentCharIndex || isFinished}
-                class:font-mono={char !== currentContent[index + 1] &&
+                class:font-mono={selectedLanguage === "en" &&
+                  char !== currentContent[index + 1] &&
                   char !== currentContent[index - 1] &&
                   !isAlone}
                 >{char}</span
