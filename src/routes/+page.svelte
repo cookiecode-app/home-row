@@ -37,7 +37,11 @@
     return selectedLesson.content + " " + selected.join(" ");
   });
 
-  type CharCluster = { start: number; chars: string[] };
+  type CharCluster = {
+    start: number;
+    chars: string[];
+    standaloneMark: boolean;
+  };
   const THAI_COMBINING_MARK = /[\u0E31\u0E33\u0E34-\u0E3A\u0E47-\u0E4E]/;
 
   function splitIntoClusters(text: string): CharCluster[] {
@@ -46,12 +50,13 @@
     for (let index = 0; index < text.length; index++) {
       const char = text[index];
       const previous = clusters[clusters.length - 1];
+      const isCombiningMark = THAI_COMBINING_MARK.test(char);
 
       // Keep Thai combining marks (vowels, tone marks) in the same inline-block
       // as their base consonant so they stack and position correctly.
       if (
         previous &&
-        THAI_COMBINING_MARK.test(char) &&
+        isCombiningMark &&
         !/\s/.test(previous.chars[0]) &&
         !THAI_COMBINING_MARK.test(previous.chars[0])
       ) {
@@ -59,7 +64,11 @@
         continue;
       }
 
-      clusters.push({ start: index, chars: [char] });
+      clusters.push({
+        start: index,
+        chars: [char],
+        standaloneMark: isCombiningMark && char !== "\u0E33",
+      });
     }
 
     return clusters;
@@ -274,6 +283,7 @@
             class="relative transition-all duration-150 inline-block"
             class:whitespace-pre={isSpace}
             class:w-4={isSpace}
+            class:mx-1={cluster.standaloneMark}
           >
             {#each cluster.chars as char, offset}
               {@const index = cluster.start + offset}
@@ -289,7 +299,8 @@
                 class:text-gray-400={index > currentCharIndex || isFinished}
                 class:font-mono={char !== currentContent[index + 1] &&
                   char !== currentContent[index - 1] &&
-                  !isAlone}>{char}</span
+                  !isAlone}
+                >{char}</span
               >
             {/each}
             {#if cluster.start <= currentCharIndex &&
