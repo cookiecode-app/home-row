@@ -376,8 +376,10 @@
                       char !== currentContent[index + 1] &&
                       char !== currentContent[index - 1] &&
                       !isAlone}
-                    >{(cluster.standaloneMark ? "◌" : "") +
-                      char}</span
+                    >{#if cluster.standaloneMark}<span class="text-white"
+                          >◌</span
+                        ><span class="inline-block">{char}</span
+                        >{:else}{char}{/if}</span
                     >
                 {/each}
                 {#if cluster.start <= currentCharIndex &&
