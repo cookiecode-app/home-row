@@ -355,12 +355,16 @@
               {@const isSpace =
                 cluster.chars.length === 1 && cluster.chars[0] === " "}
               <span
-                class="relative transition-all duration-150 inline-block {isSpace
-                  ? 'min-w-[1em]'
-                  : selectedLanguage === 'th' && !cluster.standaloneMark
-                    ? 'min-w-[0.8em] text-center'
-                    : ''}"
+                class="relative transition-all duration-150 inline-block {selectedLanguage ===
+                'en'
+                  ? isSpace
+                    ? 'min-w-[1em]'
+                    : !cluster.standaloneMark
+                      ? 'min-w-[0.8em] text-center'
+                      : ''
+                  : ''}"
                 class:whitespace-pre={isSpace}
+                class:w-4={isSpace}
                 class:mx-1={cluster.standaloneMark}
               >
                 {#each cluster.chars as char, offset}
