@@ -37,6 +37,36 @@
     return selectedLesson.content + " " + selected.join(" ");
   });
 
+  type CharCluster = { start: number; chars: string[] };
+  const THAI_COMBINING_MARK = /[\u0E31\u0E33\u0E34-\u0E3A\u0E47-\u0E4E]/;
+
+  function splitIntoClusters(text: string): CharCluster[] {
+    const clusters: CharCluster[] = [];
+
+    for (let index = 0; index < text.length; index++) {
+      const char = text[index];
+      const previous = clusters[clusters.length - 1];
+
+      // Keep Thai combining marks (vowels, tone marks) in the same inline-block
+      // as their base consonant so they stack and position correctly.
+      if (
+        previous &&
+        THAI_COMBINING_MARK.test(char) &&
+        !/\s/.test(previous.chars[0]) &&
+        !THAI_COMBINING_MARK.test(previous.chars[0])
+      ) {
+        previous.chars.push(char);
+        continue;
+      }
+
+      clusters.push({ start: index, chars: [char] });
+    }
+
+    return clusters;
+  }
+
+  let clusters = $derived(splitIntoClusters(currentContent));
+
   function loadFromStorage() {
     if (!browser) return;
 
@@ -237,25 +267,34 @@
         role="textbox"
         tabindex="0"
       >
-        {#each currentContent.split("") as char, index}
-          {@const isSpace = char === " "}
-          {@const isAlone =
-            currentContent.split("")[index - 1] == " " &&
-            currentContent.split("")[index + 1] == " "}
+        {#each clusters as cluster}
+          {@const isSpace =
+            cluster.chars.length === 1 && cluster.chars[0] === " "}
           <span
             class="relative transition-all duration-150 inline-block"
-            class:text-green-600={index < userInput.length && isCorrect(index)}
-            class:bg-red-100={index < userInput.length && !isCorrect(index)}
-            class:text-gray-400={index > currentCharIndex || isFinished}
-            class:font-bold-={index === currentCharIndex && !isFinished}
             class:whitespace-pre={isSpace}
             class:w-4={isSpace}
-            class:font-mono={char != currentContent.split("")[index + 1] &&
-              char != currentContent.split("")[index - 1] &&
-              !isAlone}
           >
-            {char}
-            {#if index === currentCharIndex && !isFinished}
+            {#each cluster.chars as char, offset}
+              {@const index = cluster.start + offset}
+              {@const isAlone =
+                currentContent[index - 1] === " " &&
+                currentContent[index + 1] === " "}
+              <span
+                class="transition-all duration-150"
+                class:text-green-600={index < userInput.length &&
+                  isCorrect(index)}
+                class:bg-red-100={index < userInput.length &&
+                  !isCorrect(index)}
+                class:text-gray-400={index > currentCharIndex || isFinished}
+                class:font-mono={char !== currentContent[index + 1] &&
+                  char !== currentContent[index - 1] &&
+                  !isAlone}>{char}</span
+              >
+            {/each}
+            {#if cluster.start <= currentCharIndex &&
+              currentCharIndex < cluster.start + cluster.chars.length &&
+              !isFinished}
               <span
                 class="absolute right-0 top-0 bottom-0 min-w-3 w-full bg-gray-500/20 animate-pulse"
                 style="animation: blink 1s infinite;"
