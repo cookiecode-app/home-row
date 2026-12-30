@@ -376,8 +376,9 @@
                       char !== currentContent[index + 1] &&
                       char !== currentContent[index - 1] &&
                       !isAlone}
-                    >{char}</span
-                  >
+                    >{(cluster.standaloneMark ? "◌" : "") +
+                      char}</span
+                    >
                 {/each}
                 {#if cluster.start <= currentCharIndex &&
                   currentCharIndex < cluster.start + cluster.chars.length &&
