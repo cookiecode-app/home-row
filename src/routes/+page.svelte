@@ -40,20 +40,20 @@
   function loadFromStorage() {
     if (!browser) return;
 
-    const savedLanguage = localStorage.getItem(
-      STORAGE_KEY_LANGUAGE,
-    ) as Language;
+    const savedLanguage = localStorage.getItem(STORAGE_KEY_LANGUAGE);
     const savedLessonId = localStorage.getItem(STORAGE_KEY_LESSON_ID);
 
-    // if (savedLanguage === "en" || savedLanguage === "th") {
-    //   selectedLanguage = savedLanguage;
-    // }
+    const language: Language =
+      savedLanguage === "en" || savedLanguage === "th"
+        ? savedLanguage
+        : "en";
 
-    const loadedLessons = getLessons(selectedLanguage);
+    const loadedLessons = getLessons(language);
+    selectedLanguage = language;
     lessons = loadedLessons;
 
     if (savedLessonId) {
-      const lesson = getLessonById(selectedLanguage, savedLessonId);
+      const lesson = getLessonById(language, savedLessonId);
       selectedLesson = lesson ?? loadedLessons[0];
     } else {
       selectedLesson = loadedLessons[0];
@@ -328,7 +328,7 @@
       </div>
 
       <!-- Language Selector -->
-      <div class="mt-6 hidden">
+      <div class="mt-6">
         <div class="flex gap-2 justify-center">
           <div class="mr-2">Language</div>
           {#each languages as lang}
