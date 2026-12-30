@@ -49,17 +49,14 @@
     //   selectedLanguage = savedLanguage;
     // }
 
-    lessons = getLessons(selectedLanguage);
+    const loadedLessons = getLessons(selectedLanguage);
+    lessons = loadedLessons;
 
     if (savedLessonId) {
       const lesson = getLessonById(selectedLanguage, savedLessonId);
-      if (lesson) {
-        selectedLesson = lesson;
-      } else {
-        selectedLesson = lessons[0];
-      }
+      selectedLesson = lesson ?? loadedLessons[0];
     } else {
-      selectedLesson = lessons[0];
+      selectedLesson = loadedLessons[0];
     }
   }
 
