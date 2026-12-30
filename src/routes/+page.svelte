@@ -75,6 +75,7 @@
   }
 
   let clusters = $derived(splitIntoClusters(currentContent));
+  let titleClusters = $derived(splitIntoClusters(selectedLesson.title));
 
   type WordGroup = { clusters: CharCluster[] };
   let wordGroups = $derived.by(() => {
@@ -321,9 +322,10 @@
         <h3
           class="text-2xl text-gray-900 mb-2"
           class:font-mono={selectedLanguage === "en"}
-        >
-          {selectedLesson.title}
-        </h3>
+        >{#each titleClusters as cluster}{#if cluster.standaloneMark}<span
+              class="inline-block"><span class="text-white">◌</span><span
+                class="inline-block">{cluster.chars.join("")}</span></span
+            >{:else}{cluster.chars.join("")}{/if}{/each}</h3>
         <p class="text-gray-400 text-lg">{selectedLesson.description}</p>
         <div class="flex gap-2 justify-center mt-4">
           {#each lessons as lesson, index}
