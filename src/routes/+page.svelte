@@ -7,9 +7,30 @@
   } from "$lib/lessons";
   import { browser } from "$app/environment";
   import confetti from "canvas-confetti";
+  import { onMount } from "svelte";
 
-  const STORAGE_KEY_LANGUAGE = "homrow-language";
-  const STORAGE_KEY_LESSON_ID = "homrow-lesson-id";
+  const STORAGE_KEY_LANGUAGE = "homrow-v1-language";
+  const STORAGE_KEY_LESSON_ID = "homrow-v1-lesson-id";
+  const LEGACY_STORAGE_KEY_LANGUAGE = "homrow-language";
+  const LEGACY_STORAGE_KEY_LESSON_ID = "homrow-lesson-id";
+
+  function readStorage(key: string): string | null {
+    if (!browser) return null;
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStorage(key: string, value: string) {
+    if (!browser) return;
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Storage may be unavailable, full, or blocked in private mode.
+    }
+  }
 
   const languages: Language[] = ["en", "th"];
 
@@ -146,8 +167,12 @@
   function loadFromStorage() {
     if (!browser) return;
 
-    const savedLanguage = localStorage.getItem(STORAGE_KEY_LANGUAGE);
-    const savedLessonId = localStorage.getItem(STORAGE_KEY_LESSON_ID);
+    const savedLanguage =
+      readStorage(STORAGE_KEY_LANGUAGE) ??
+      readStorage(LEGACY_STORAGE_KEY_LANGUAGE);
+    const savedLessonId =
+      readStorage(STORAGE_KEY_LESSON_ID) ??
+      readStorage(LEGACY_STORAGE_KEY_LESSON_ID);
 
     const language: Language =
       savedLanguage === "en" || savedLanguage === "th"
@@ -164,12 +189,14 @@
     } else {
       selectedLesson = loadedLessons[0];
     }
+
+    // Persist validated values to the current storage keys.
+    saveToStorage();
   }
 
   function saveToStorage() {
-    if (!browser) return;
-    localStorage.setItem(STORAGE_KEY_LANGUAGE, selectedLanguage);
-    localStorage.setItem(STORAGE_KEY_LESSON_ID, selectedLesson.id);
+    writeStorage(STORAGE_KEY_LANGUAGE, selectedLanguage);
+    writeStorage(STORAGE_KEY_LESSON_ID, selectedLesson.id);
   }
 
   function switchLanguage(language: Language) {
@@ -298,15 +325,12 @@
     saveToStorage();
   }
 
-  $effect(() => {
+  onMount(() => {
     loadFromStorage();
-    if (browser) {
-      window.addEventListener("keydown", handleKeydown);
-    }
+    window.addEventListener("keydown", handleKeydown);
+
     return () => {
-      if (browser) {
-        window.removeEventListener("keydown", handleKeydown);
-      }
+      window.removeEventListener("keydown", handleKeydown);
     };
   });
 </script>
