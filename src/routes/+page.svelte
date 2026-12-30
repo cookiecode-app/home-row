@@ -356,7 +356,7 @@
               <span
                 class="relative transition-all duration-150 inline-block {selectedLanguage ===
                   'th' && !isSpace && !cluster.standaloneMark
-                  ? 'min-w-[0.75em] text-center'
+                  ? 'min-w-[0.8em] text-center'
                   : ''}"
                 class:whitespace-pre={isSpace}
                 class:w-4={isSpace}
