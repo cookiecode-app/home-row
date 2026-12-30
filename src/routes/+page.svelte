@@ -326,7 +326,6 @@
               class="inline-block"><span class="text-white">◌</span><span
                 class="inline-block">{cluster.chars.join("")}</span></span
             >{:else}{cluster.chars.join("")}{/if}{/each}</h3>
-        <p class="text-gray-400 text-lg">{selectedLesson.description}</p>
         <div class="flex gap-2 justify-center mt-4">
           {#each lessons as lesson, index}
             <button
