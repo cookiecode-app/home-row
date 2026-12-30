@@ -29,6 +29,7 @@
 		"wrangler": "^4.177.0"
 	},
 	"dependencies": {
+		"@fontsource-variable/noto-sans-thai-looped": "^6.0.0",
 		"canvas-confetti": "^1.9.4"
 	}
 }

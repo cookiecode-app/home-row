@@ -1,8 +1,10 @@
+@import '@fontsource-variable/noto-sans-thai-looped';
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
 @theme {
-  --font-thai: 'Noto Sans Thai Looped', ui-sans-serif, system-ui, sans-serif;
+  --font-thai: 'Noto Sans Thai Looped Variable', 'Noto Sans Thai Looped',
+    ui-sans-serif, system-ui, sans-serif;
 }
 
