@@ -458,7 +458,7 @@
       <!-- Language Selector -->
       <div class="mt-6">
         <div class="flex gap-2 justify-center">
-          <div class="mr-2">Language</div>
+          <div class="mr-2">Lesson</div>
           {#each languages as lang}
             <button
               onclick={() => switchLanguage(lang)}
